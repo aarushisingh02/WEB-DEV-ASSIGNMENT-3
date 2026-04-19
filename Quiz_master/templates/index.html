@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz Master — Web Programming Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+</head>
+<body class="home-page">
+
+  <div class="grid-bg"></div>
+
+  <div class="home-container">
+    <div class="badge">CO1 · CO3 · CO4 — Assignment 3</div>
+
+    <div class="logo-wrap">
+      <span class="logo-icon">⬡</span>
+      <span class="logo-text">Quiz<strong>Master</strong></span>
+    </div>
+
+    <h1 class="home-title">
+      Test Your<br/>
+      <span class="accent-text">Web Skills</span>
+    </h1>
+
+    <p class="home-sub">
+      10 questions · HTML, CSS, Python & Flask<br/>
+      Timer · Shuffle · Negative Marking · Review
+    </p>
+
+    <div class="feature-pills">
+      <span class="pill">⏱ 60s Timer</span>
+      <span class="pill">🔀 Shuffled</span>
+      <span class="pill">−¼ Negative</span>
+      <span class="pill">📊 Review</span>
+    </div>
+
+    <a href="{{ url_for('start') }}" class="btn-start">
+      <span>Start Quiz</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+
+    <p class="home-note">Web Programming with Python & JavaScript Lab</p>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz Master — Question {{ current }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+</head>
+<body class="quiz-page">
+
+  <div class="grid-bg"></div>
+
+  <header class="quiz-header">
+    <div class="logo-small">⬡ Quiz<strong>Master</strong></div>
+    <div class="header-center">
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" style="width: {{ (current / total * 100)|int }}%"></div>
+      </div>
+      <span class="progress-label">{{ current }} / {{ total }}</span>
+    </div>
+    <div class="timer-box" id="timerBox">
+      ⏱ <span id="timerDisplay">0:60</span>
+    </div>
+  </header>
+
+  <main class="quiz-main">
+    <div class="question-card">
+
+      <div class="q-meta">
+        <span class="q-num">Q{{ current }}</span>
+        <span class="q-cat">{{ question.category }}</span>
+        {% if negative %}
+        <span class="q-neg">−¼ negative marking</span>
+        {% endif %}
+      </div>
+
+      <h2 class="q-text">{{ question.question }}</h2>
+
+      <form method="POST" action="{{ url_for('quiz') }}" id="quizForm">
+        <div class="options-grid">
+          {% for option in options %}
+          <label class="option-label" onclick="selectOption(this)">
+            <input type="radio" name="answer" value="{{ option }}" required/>
+            <span class="option-letter">{{ loop.index0 | option_letter }}</span>
+            <span class="option-text">{{ option }}</span>
+          </label>
+          {% endfor %}
+        </div>
+
+        <button type="submit" class="btn-next" id="nextBtn">
+          {% if current == total %}
+            Submit Quiz
+          {% else %}
+            Next Question
+          {% endif %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </form>
+
+    </div>
+  </main>
+
+  <script>
+    // Per-question countdown timer (60 seconds)
+    const LIMIT = 60;
+    let remaining = LIMIT;
+    const display = document.getElementById('timerDisplay');
+    const box = document.getElementById('timerBox');
+
+    function formatTime(s) {
+      return `0:${s.toString().padStart(2, '0')}`;
+    }
+
+    display.textContent = formatTime(remaining);
+
+    const interval = setInterval(() => {
+      remaining--;
+      display.textContent = formatTime(remaining);
+
+      if (remaining <= 15) box.classList.add('timer-warn');
+      if (remaining <= 5)  box.classList.add('timer-critical');
+
+      if (remaining <= 0) {
+        clearInterval(interval);
+        // Auto-submit with blank answer
+        document.getElementById('quizForm').submit();
+      }
+    }, 1000);
+
+    // Option selection highlight
+    function selectOption(label) {
+      document.querySelectorAll('.option-label').forEach(l => l.classList.remove('selected'));
+      label.classList.add('selected');
+    }
+  </script>
+
+</body>
+</html>

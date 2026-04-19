@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quiz Master — Results</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+</head>
+<body class="result-page">
+
+  <div class="grid-bg"></div>
+
+  <div class="result-container">
+
+    <div class="logo-small" style="margin-bottom:2rem">⬡ Quiz<strong>Master</strong></div>
+
+    <!-- Score Ring -->
+    <div class="score-ring-wrap">
+      <svg class="score-ring" viewBox="0 0 160 160" width="160" height="160">
+        <circle class="ring-bg" cx="80" cy="80" r="68" />
+        <circle class="ring-fill ring-{{ level }}"
+          cx="80" cy="80" r="68"
+          stroke-dasharray="{{ ((score / total) * 427) | int }} 427"
+          stroke-dashoffset="107"
+        />
+      </svg>
+      <div class="ring-inner">
+        <span class="ring-score">{{ score }}</span>
+        <span class="ring-sep">/</span>
+        <span class="ring-total">{{ total }}</span>
+      </div>
+    </div>
+
+    <div class="result-title {{ level }}">{{ title }}</div>
+    <p class="result-message">{{ message }}</p>
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="stat-val">{{ ((score / total) * 100) | int }}%</span>
+        <span class="stat-label">Score</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-val">{{ "0{}:{:02d}".format(minutes, seconds) }}</span>
+        <span class="stat-label">Time Taken</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-val">
+          {{ review | selectattr('is_correct') | list | length }} / {{ review | rejectattr('is_correct') | list | length }}
+        </span>
+        <span class="stat-label">✓ / ✗</span>
+      </div>
+    </div>
+
+    {% if negative and raw_score != score %}
+    <p class="neg-note">⚠ Raw score {{ "%.2f"|format(raw_score) }} → floored to {{ score }} (negative marking applied)</p>
+    {% endif %}
+
+    <!-- Action buttons -->
+    <div class="action-btns">
+      <a href="{{ url_for('start') }}" class="btn-restart">🔀 Restart Quiz</a>
+      <a href="{{ url_for('index') }}" class="btn-home">⬡ Home</a>
+    </div>
+
+    <!-- Review Section -->
+    <div class="review-section">
+      <h3 class="review-heading">Answer Review</h3>
+      {% for item in review %}
+      <div class="review-card {{ 'correct' if item.is_correct else 'wrong' }}">
+        <div class="review-top">
+          <span class="review-qnum">Q{{ loop.index }}</span>
+          <span class="review-cat">{{ item.category }}</span>
+          <span class="review-badge">{{ '✓ Correct' if item.is_correct else '✗ Wrong' }}</span>
+        </div>
+        <p class="review-q">{{ item.question }}</p>
+        <div class="review-answers">
+          <div class="review-ans your-ans">
+            <span class="ans-label">Your Answer</span>
+            <span class="ans-val">{{ item.user_answer }}</span>
+          </div>
+          {% if not item.is_correct %}
+          <div class="review-ans correct-ans">
+            <span class="ans-label">Correct Answer</span>
+            <span class="ans-val">{{ item.correct_answer }}</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+
+</body>
+</html>
